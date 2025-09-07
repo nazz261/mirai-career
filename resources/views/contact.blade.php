@@ -173,27 +173,7 @@
         </div>
     </section>
 
-    <!-- Map Section -->
-    <section class="py-20 section-bg-white" data-animate="zoom-in">
-        <div class="container mx-auto px-4">
-            <div class="text-center mb-12 animate-zoom-in" data-animate="">
-                <h2 class="text-4xl font-extrabold text-[var(--text-primary)] mb-4">Find Us</h2>
-                <p class="text-lg text-[var(--text-secondary)] max-w-3xl mx-auto">
-                    Visit our office in the heart of Tokyo's business district.
-                </p>
-            </div>
-            <div class="bg-gray-300 rounded-xl overflow-hidden shadow-2xl h-96 animate-zoom-in" data-animate="">
-                <!-- Placeholder for map - you can integrate Google Maps or similar -->
-                <div class="w-full h-full flex items-center justify-center text-[var(--text-secondary)]">
-                    <div class="text-center">
-                        <span class="material-icons text-6xl mb-4">map</span>
-                        <p class="text-xl">Interactive Map Coming Soon</p>
-                        <p class="text-sm mt-2">123 Business District, Tokyo, Japan 100-0001</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+    
 
     <!-- FAQ Section -->
     <section class="py-20 section-bg-gray" data-animate="slide-up">

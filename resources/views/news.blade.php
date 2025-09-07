@@ -36,79 +36,85 @@
         </div>
     </section>
 
-    <!-- Featured News Section -->
-    <section class="py-20 section-bg-gray" data-animate="slide-up">
+    <!-- News Section (Featured + List + Sidebar) -->
+    <section class="py-20 section-bg-white">
         <div class="container mx-auto px-4">
-            <div class="grid lg:grid-cols-3 gap-8">
-                <!-- Featured News Card -->
-                <div class="lg:col-span-2 animate-slide-left" data-animate="">
-                    <div class="bg-white rounded-xl shadow-2xl overflow-hidden">
-                        <img src="https://images.unsplash.com/photo-1600880292203-757bb62b4baf?ixlib=rb-4.0.3" alt="Featured News" class="w-full h-80 object-cover">
-                        <div class="p-8">
-                            <span class="inline-block px-4 py-2 bg-[var(--secondary-color)] text-[var(--primary-color)] rounded-full text-sm font-semibold mb-4">Featured Story</span>
-                            <h2 class="text-3xl font-bold text-[var(--text-primary)] mb-4">Success Stories: From JLPT N5 to Working at Toyota</h2>
-                            <p class="text-[var(--text-secondary)] mb-6">Discover how our comprehensive program helped international students achieve their dreams of working in Japan's automotive industry...</p>
-                            <a href="#" class="inline-flex items-center px-6 py-3 bg-[var(--primary-color)] text-white font-bold rounded-lg hover:bg-opacity-90 transition-all">
-                                Read More
-                                <span class="material-icons ml-2">arrow_forward</span>
-                            </a>
+            @if(($news ?? null) && count($news) > 0)
+                @php
+                    $featured = $news->first();
+                    $rest = $news->slice(1);
+                @endphp
+                
+                @if($featured && $featured->slug)
+
+                <!-- Featured -->
+                <div class="grid lg:grid-cols-3 gap-8 mb-12">
+                    <a href="{{ route('news.show', $featured->slug) }}" class="lg:col-span-2 group block bg-white rounded-2xl overflow-hidden shadow hover:shadow-xl transition">
+                        <div class="relative">
+                            @if($featured->thumbnail_url)
+                                <img src="{{ str_starts_with($featured->thumbnail_url, 'http') ? $featured->thumbnail_url : url('images/' . $featured->thumbnail_url) }}" alt="{{ $featured->title }}" class="w-full h-80 object-cover">
+                            @else
+                                <div class="w-full h-80 bg-gray-100"></div>
+                            @endif
+                            <span class="absolute top-4 left-4 bg-[var(--primary-color)] text-white text-xs font-bold px-3 py-1 rounded-full">Featured</span>
+                        </div>
+                        <div class="p-6">
+                            <div class="text-sm text-[var(--primary-color)]">{{ optional($featured->published_at)->format('F j, Y') }}</div>
+                            <h2 class="text-2xl md:text-3xl font-extrabold text-[var(--text-primary)] mt-2 group-hover:underline">{{ $featured->title }}</h2>
+                            <p class="text-[var(--text-secondary)] mt-3">{{ $featured->excerpt ?? Str::limit(strip_tags($featured->content), 180) }}</p>
+                        </div>
+                    </a>
+
+                    <!-- Sidebar (Latest) -->
+                    <div class="bg-white rounded-2xl shadow p-6">
+                        <h3 class="text-xl font-bold text-[var(--text-primary)] mb-4">Latest</h3>
+                        <div class="space-y-4">
+                            @foreach($news->take(5) as $latest)
+                                @if($latest->slug)
+                                <a href="{{ route('news.show', $latest->slug) }}" class="flex gap-3 group">
+                                    @if($latest->thumbnail_url)
+                                        <img src="{{ str_starts_with($latest->thumbnail_url, 'http') ? $latest->thumbnail_url : url('images/' . $latest->thumbnail_url) }}" alt="{{ $latest->title }}" class="w-20 h-14 object-cover rounded">
+                                    @else
+                                        <div class="w-20 h-14 bg-gray-100 rounded"></div>
+                                    @endif
+                                    <div>
+                                        <div class="text-xs text-gray-500">{{ optional($latest->published_at)->format('M j, Y') }}</div>
+                                        <div class="text-sm font-semibold text-[var(--text-primary)] group-hover:underline line-clamp-2">{{ $latest->title }}</div>
+                                    </div>
+                                </a>
+                                @endif
+                            @endforeach
                         </div>
                     </div>
                 </div>
 
-                <!-- Latest Updates -->
-                <div class="animate-slide-right" data-animate="">
-                    <h3 class="text-2xl font-bold text-[var(--text-primary)] mb-6">Latest Updates</h3>
-                    <div class="space-y-6">
-                        <div class="bg-white rounded-lg shadow-md p-6">
-                            <span class="text-sm text-[var(--primary-color)]">September 5, 2025</span>
-                            <h4 class="text-xl font-bold text-[var(--text-primary)] my-2">New JLPT Preparation Course Launch</h4>
-                            <p class="text-[var(--text-secondary)] mb-4">Introducing our enhanced JLPT preparation program...</p>
-                            <a href="#" class="text-[var(--primary-color)] font-semibold hover:underline">Learn more →</a>
-                        </div>
-                        <div class="bg-white rounded-lg shadow-md p-6">
-                            <span class="text-sm text-[var(--primary-color)]">September 3, 2025</span>
-                            <h4 class="text-xl font-bold text-[var(--text-primary)] my-2">Partnership with Leading Tech Companies</h4>
-                            <p class="text-[var(--text-secondary)] mb-4">Expanding job opportunities in Japan's tech sector...</p>
-                            <a href="#" class="text-[var(--primary-color)] font-semibold hover:underline">Learn more →</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- News Grid Section -->
-    <section class="py-20 section-bg-white" data-animate="zoom-in">
-        <div class="container mx-auto px-4">
-            <h2 class="text-3xl font-bold text-[var(--text-primary)] mb-12">Recent News</h2>
-            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-                @for ($i = 1; $i <= 6; $i++)
-                <div class="bg-white rounded-xl shadow-lg overflow-hidden animate-zoom-in" data-animate="">
-                    <img src="https://picsum.photos/seed/{{ $i }}/800/400" alt="News Image" class="w-full h-48 object-cover">
-                    <div class="p-6">
-                        <span class="text-sm text-[var(--primary-color)]">September {{ $i }}, 2025</span>
-                        <h3 class="text-xl font-bold text-[var(--text-primary)] my-3">News Title {{ $i }}</h3>
-                        <p class="text-[var(--text-secondary)] mb-4">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore...</p>
-                        <a href="#" class="inline-flex items-center text-[var(--primary-color)] font-semibold hover:underline">
-                            Read More
-                            <span class="material-icons ml-1 text-sm">arrow_forward</span>
+                <!-- Main list -->
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    @forelse($rest as $post)
+                        @if($post->slug)
+                        <a href="{{ route('news.show', $post->slug) }}" class="bg-white rounded-xl shadow overflow-hidden hover:shadow-lg transition block">
+                            @if($post->thumbnail_url)
+                                <img src="{{ str_starts_with($post->thumbnail_url, 'http') ? $post->thumbnail_url : url('images/' . $post->thumbnail_url) }}" alt="{{ $post->title }}" class="w-full h-44 object-cover">
+                            @endif
+                            <div class="p-5">
+                                <div class="text-xs text-[var(--primary-color)]">{{ optional($post->published_at)->format('M j, Y') }}</div>
+                                <h3 class="text-lg font-bold text-[var(--text-primary)] mt-1 line-clamp-2">{{ $post->title }}</h3>
+                                <p class="text-sm text-[var(--text-secondary)] mt-2 line-clamp-3">{{ $post->excerpt ?? Str::limit(strip_tags($post->content), 120) }}</p>
+                            </div>
                         </a>
-                    </div>
+                        @endif
+                    @empty
+                        <div class="text-gray-500">No more articles.</div>
+                    @endforelse
                 </div>
-                @endfor
-            </div>
 
-            <!-- Pagination -->
-            <div class="mt-12 flex justify-center">
-                <nav class="inline-flex rounded-lg shadow">
-                    <a href="#" class="px-4 py-2 bg-white border border-gray-300 text-[var(--text-primary)] hover:bg-gray-50 rounded-l-lg">Previous</a>
-                    <a href="#" class="px-4 py-2 bg-[var(--primary-color)] text-white border border-[var(--primary-color)]">1</a>
-                    <a href="#" class="px-4 py-2 bg-white border border-gray-300 text-[var(--text-primary)] hover:bg-gray-50">2</a>
-                    <a href="#" class="px-4 py-2 bg-white border border-gray-300 text-[var(--text-primary)] hover:bg-gray-50">3</a>
-                    <a href="#" class="px-4 py-2 bg-white border border-gray-300 text-[var(--text-primary)] hover:bg-gray-50 rounded-r-lg">Next</a>
-                </nav>
-            </div>
+                <div class="mt-12 flex justify-center">{{ method_exists($news, 'links') ? $news->links() : '' }}</div>
+                @else
+                    <div class="text-center text-gray-500">No valid news articles found.</div>
+                @endif
+            @else
+                <div class="text-center text-gray-500">No news has been published yet.</div>
+            @endif
         </div>
     </section>
 

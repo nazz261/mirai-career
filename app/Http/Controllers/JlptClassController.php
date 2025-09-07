@@ -4,16 +4,33 @@ namespace App\Http\Controllers;
 
 use App\Models\JlptClass;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use App\Models\Enrollment;
 
 class JlptClassController extends Controller
 {
     /**
      * Show the admin page with all JLPT classes.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $jlptClasses = JlptClass::all();
-        return view('jlpt-preparation-admin', compact('jlptClasses'));
+        $q = trim((string) $request->input('q', ''));
+
+        $jlptClasses = JlptClass::query()
+            ->when($q !== '', function ($query) use ($q) {
+                $query->where(function ($sub) use ($q) {
+                    $sub->where('level', 'like', "%$q%")
+                        ->orWhere('day', 'like', "%$q%")
+                        ->orWhere('teacher', 'like', "%$q%")
+                        ->orWhere('location', 'like', "%$q%")
+                        ->orWhere('status', 'like', "%$q%")
+                        ->orWhere('price', 'like', "%$q%");
+                });
+            })
+            ->latest()
+            ->get();
+
+        return view('jlpt-preparation-admin', compact('jlptClasses', 'q'));
     }
 
     /**
@@ -92,6 +109,13 @@ class JlptClassController extends Controller
             // Group classes by level (N1, N2, etc.)
             $jlptClasses = JlptClass::all()->groupBy('level');
 
-            return view('jlpt-preparation', compact('jlptClasses'));
+            $enrolledClassIds = [];
+            if (Auth::check()) {
+                $enrolledClassIds = Enrollment::where('user_id', Auth::id())
+                    ->pluck('jlpt_class_id')
+                    ->all();
+            }
+
+            return view('jlpt-preparation', compact('jlptClasses', 'enrolledClassIds'));
         }
 }

@@ -13,6 +13,7 @@
     <script defer="" src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <link crossorigin="anonymous" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" referrerpolicy="no-referrer" rel="stylesheet"/>
     <style type="text/tailwindcss">
+        [x-cloak] { display: none !important; }
         :root {
             --primary-color: #e61980;
             --secondary-color: #fce4ec;
@@ -167,18 +168,35 @@
                         <a class="{{ Request::is('news') ? 'text-[var(--primary-color)] font-bold' : 'text-[var(--text-secondary)] font-medium hover:text-[var(--primary-color)]' }} transition-colors duration-200 ease-in-out" href="{{ url('news') }}">News</a>
                     </div>
                     @if(Auth::check())
-                        <div class="flex items-center gap-3">
-                            <span class="font-bold text-[var(--primary-color)]">{{ Auth::user()->name }}</span>
-                            <form method="POST" action="{{ route('logout') }}">
-                                @csrf
-                                <button class="bg-[var(--primary-color)] text-white px-4 py-2 rounded hover:bg-pink-700 transition">Sign Out</button>
-                            </form>
+                        <div class="relative" x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false">
+                            <button @click="open = !open" class="flex items-center gap-2 bg-[var(--primary-color)] text-white px-4 py-2 rounded hover:bg-pink-700 transition">
+                                <span class="font-bold">{{ Auth::user()->name }}</span>
+                                <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                                    <path clip-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" fill-rule="evenodd"></path>
+                                </svg>
+                            </button>
+                            <div x-cloak x-show="open" x-transition class="absolute right-0 bg-white shadow-lg rounded-md mt-2 py-2 w-56 z-50">
+                                @if(in_array(Auth::user()->role, ['admin','superadmin']))
+                                    <div class="px-4 py-2 text-xs font-semibold text-gray-400">Admin Panel</div>
+                                    @if(Auth::user()->role === 'superadmin')
+                                        <a href="{{ route('superadmin.users') }}" class="block px-4 py-2 text-sm text-[var(--text-secondary)] hover:bg-gray-100 hover:text-[var(--primary-color)]">User Management</a>
+                                    @endif
+                                    <a href="{{ route('superadmin.enrollments') }}" class="block px-4 py-2 text-sm text-[var(--text-secondary)] hover:bg-gray-100 hover:text-[var(--primary-color)]">Enrollments Management</a>
+                                    <a href="{{ route('jlpt.admin') }}" class="block px-4 py-2 text-sm text-[var(--text-secondary)] hover:bg-gray-100 hover:text-[var(--primary-color)]">JLPT Preparation Management</a>
+                                    <a href="{{ route('superadmin.news') }}" class="block px-4 py-2 text-sm text-[var(--text-secondary)] hover:bg-gray-100 hover:text-[var(--primary-color)]">News Management</a>
+                                @endif
+                                @if(!in_array(Auth::user()->role, ['admin','superadmin']))
+                                    <a href="{{ route('my.classes') }}" class="block px-4 py-2 text-sm text-[var(--text-secondary)] hover:bg-gray-100 hover:text-[var(--primary-color)]">My Class</a>
+                                @endif
+                                <div class="border-t my-2"></div>
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <button class="w-full text-left block px-4 py-2 text-sm text-[var(--text-secondary)] hover:bg-gray-100 hover:text-[var(--primary-color)]">Sign Out</button>
+                                </form>
+                            </div>
                         </div>
                     @else
-                        <button 
-                            class="bg-[var(--primary-color)] text-white px-4 py-2 rounded hover:bg-pink-700 transition"
-                            onclick="showLoginModal()"
-                        >Sign In</button>
+                        <a href="{{ route('login') }}" class="bg-[var(--primary-color)] text-white px-4 py-2 rounded hover:bg-pink-700 transition">Sign In</a>
                     @endif
                 </nav>
             </header>
@@ -187,6 +205,8 @@
                 @yield('content')
             </main>
 
+            @hasSection('hide_footer')
+            @else
             <footer class="bg-white text-gray-700 pt-20 pb-10 border-t border-gray-200">
                 <div class="container mx-auto px-4">
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-stretch">
@@ -264,6 +284,9 @@
                     </div>
                 </div>
             </footer>
+            @endif
         </div>
     </div>
+    
+    @stack('scripts')
 </body>

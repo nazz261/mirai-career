@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('hide_footer', true)
+
 @section('content')
 <main class="max-w-6xl mx-auto py-10 font-['Plus_Jakarta_Sans']">
     <h1 class="text-3xl md:text-4xl font-extrabold text-[var(--primary-color)] mb-8 text-center">Manage JLPT Classes</h1>
@@ -117,6 +119,15 @@
     <!-- Existing Classes -->
     <div class="bg-white shadow-xl rounded-2xl p-8 border border-gray-200">
         <h2 class="text-xl md:text-2xl font-bold text-[var(--primary-color)] mb-6">Existing Classes</h2>
+        <div class="mb-6 flex flex-col sm:flex-row gap-3">
+            <div class="relative flex-1">
+                <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-gray-400">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M10 2a8 8 0 105.293 14.293l4.707 4.707 1.414-1.414-4.707-4.707A8 8 0 0010 2zm0 2a6 6 0 110 12A6 6 0 0110 4z"/></svg>
+                </span>
+                <input type="text" id="jlpt-search" value="{{ $q ?? '' }}" placeholder="Search level, day, teacher, location, status..." class="w-full border border-gray-300 rounded-xl pl-10 pr-4 py-2 focus:outline-none focus:ring-2 focus:ring-pink-300 focus:border-pink-300"/>
+            </div>
+            <button id="clear-search" class="px-5 py-2 rounded-xl border border-gray-300 text-[var(--text-secondary)] hover:bg-gray-50 transition" style="display: none;">Clear</button>
+        </div>
         <div class="overflow-x-auto">
         <table class="w-full border rounded-xl overflow-hidden">
             <thead>
@@ -141,7 +152,7 @@
                     <td class="p-3">{{ $class->teacher }}</td>
                     <td class="p-3">{{ $class->location }}</td>
                     <td class="p-3">{{ $class->seats }}</td>
-                    <td class="p-3">${{ $class->price }}</td>
+                    <td class="p-3">Rp {{ number_format($class->price, 0, ',', '.') }}</td>
                     <td class="p-3">
                         <span class="inline-block px-3 py-1 rounded-full text-xs font-bold
                             {{ $class->seats == 0 ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700' }}">
@@ -182,6 +193,67 @@ function updateStatusDisplay(input) {
 document.addEventListener('DOMContentLoaded', function() {
     const seatsInput = document.querySelector('input[name="seats"]');
     if (seatsInput) updateStatusDisplay(seatsInput);
+
+    // Real-time search functionality
+    const searchInput = document.getElementById('jlpt-search');
+    const clearButton = document.getElementById('clear-search');
+    const jlptTable = document.querySelector('table tbody');
+    const originalRows = Array.from(jlptTable.querySelectorAll('tr'));
+
+    function performSearch() {
+        const searchTerm = searchInput.value.toLowerCase().trim();
+        
+        originalRows.forEach(row => {
+            const cells = row.querySelectorAll('td');
+            let matches = false;
+            
+            cells.forEach(cell => {
+                const cellText = cell.textContent.toLowerCase();
+                if (cellText.includes(searchTerm)) {
+                    matches = true;
+                }
+            });
+            
+            row.style.display = matches ? '' : 'none';
+        });
+
+        // Show/hide clear button
+        clearButton.style.display = searchTerm ? 'block' : 'none';
+    }
+
+    // Clear search
+    clearButton.addEventListener('click', function() {
+        searchInput.value = '';
+        performSearch();
+    });
+
+    // Debounce search to avoid too many calls
+    let searchTimeout;
+    searchInput.addEventListener('input', function() {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(performSearch, 300);
+    });
+
+    // Initial search if there's a value
+    if (searchInput.value) {
+        performSearch();
+    }
+
+    // Save scroll position before page unload
+    window.addEventListener('beforeunload', function() {
+        sessionStorage.setItem('jlptPageScrollPosition', window.pageYOffset);
+    });
+
+    // Restore scroll position on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        const savedScrollPosition = sessionStorage.getItem('jlptPageScrollPosition');
+        if (savedScrollPosition) {
+            setTimeout(function() {
+                window.scrollTo(0, parseInt(savedScrollPosition));
+                sessionStorage.removeItem('jlptPageScrollPosition');
+            }, 100);
+        }
+    });
 });
 </script>
 @endsection

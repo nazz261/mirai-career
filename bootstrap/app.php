@@ -3,6 +3,9 @@
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use App\Http\Middleware\EnsureSuperadmin;
+use App\Http\Middleware\UpdateLastSeen;
+use App\Http\Middleware\EnsureAdminOrSuperadmin;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -11,7 +14,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->alias([
+            'superadmin' => EnsureSuperadmin::class,
+            'adminOrSuperadmin' => EnsureAdminOrSuperadmin::class,
+        ]);
+        $middleware->appendToGroup('web', UpdateLastSeen::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

@@ -2,6 +2,11 @@
 
 @section('content')
 
+@php 
+    $enrolledIds = isset($enrolledClassIds) ? $enrolledClassIds : [];
+    $isAdminOrSuper = auth()->check() && in_array(auth()->user()->role, ['admin','superadmin']);
+@endphp
+
 <main class="flex-1" x-init="
     const sections = document.querySelectorAll('[data-animate]');
     const observer = new IntersectionObserver((entries) => {
@@ -40,42 +45,50 @@
     </section>
 
     <!-- Rest of your existing JLPT content, just remove the cherry blossom background div -->
+    <script>
+        window.__levels = {!! $jlptClasses->map(function($classes, $level) use($enrolledIds) {
+            return [
+                'id' => $level,
+                'name' => 'JLPT ' . $level,
+                'desc' => match($level) {
+                    'N1' => 'Advanced',
+                    'N2' => 'Upper-Intermediate',
+                    'N3' => 'Intermediate',
+                    'N4' => 'Elementary',
+                    'N5' => 'Beginner',
+                    default => 'Custom Level',
+                },
+                'icon' => "<svg xmlns=\"http://www.w3.org/2000/svg\" class=\"size-8\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z\"/></svg>",
+                'schedules' => $classes->map(function($c) use($enrolledIds) {
+                    return [
+                        'time' => $c->day . ' ' .
+                            \Carbon\Carbon::createFromFormat('H:i:s', $c->start_time)->format('g:i A') .
+                            ' - ' .
+                            \Carbon\Carbon::createFromFormat('H:i:s', $c->end_time)->format('g:i A'),
+                        'teacher' => $c->teacher,
+                        'seats' => $c->seats,
+                        'price' => 'Rp ' . number_format($c->price, 0, ',', '.'),
+                        'price_raw' => $c->price,
+                        'level' => $c->level,
+                        'id' => $c->id,
+                        'location' => $c->location,
+                        'status' => $c->status,
+                        'enrolled' => in_array($c->id, $enrolledIds),
+                    ];
+                })->toArray(),
+            ];
+        })->values()->toJson(JSON_UNESCAPED_UNICODE) !!};
+    </script>
     <div 
         class="bg-[var(--background-color)] py-16 sm:py-24"
-        x-data="{
-            activeLevel: '{{ $jlptClasses->keys()->first() ?? '' }}',
-            levels: {{ $jlptClasses->map(function($classes, $level) {
-                return [
-                    'id' => $level,
-                    'name' => 'JLPT ' . $level,
-                    'desc' => match($level) {
-                        'N1' => 'Advanced',
-                        'N2' => 'Upper-Intermediate',
-                        'N3' => 'Intermediate',
-                        'N4' => 'Elementary',
-                        'N5' => 'Beginner',
-                        default => 'Custom Level',
-                    },
-                    'icon' => "<svg xmlns='http://www.w3.org/2000/svg' class='size-8' viewBox='0 0 24 24' fill='currentColor'><path d='M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z'/></svg>",
-                    'schedules' => $classes->map(function($c) {
-                        return [
-                            'time' => $c->day . ' ' .
-                                \Carbon\Carbon::createFromFormat('H:i:s', $c->start_time)->format('g:i A') .
-                                ' - ' .
-                                \Carbon\Carbon::createFromFormat('H:i:s', $c->end_time)->format('g:i A'),
-                            'teacher' => $c->teacher,
-                            'seats' => $c->seats,
-                            'price' => '$' . $c->price,
-                            'location' => $c->location,
-                            'status' => $c->status,
-                        ];
-                    })->toArray(),
-                ];
-            })->values()->toJson(JSON_UNESCAPED_UNICODE) }},
+        x-data='{
+            activeLevel: @json($jlptClasses->keys()->first() ?? ""),
+            levels: window.__levels,
+            isAdminOrSuper: @json($isAdminOrSuper),
             get activeLevelData() {
                 return this.levels.find(level => level.id === this.activeLevel);
             }
-        }"
+        }'
     >
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex flex-col lg:flex-row gap-12">
@@ -148,12 +161,13 @@
                                             </div>
                                             <div class="w-full sm:w-auto">
                                                 <button 
-                                                    :class="schedule.seats === 0 ? 'bg-gray-300 text-gray-500 cursor-not-allowed' : 'bg-[var(--primary-color)] text-white hover:bg-opacity-90 hover:scale-105'" 
-                                                    :disabled="schedule.seats === 0"
+                                                    :class="(schedule.seats === 0 || schedule.enrolled || isAdminOrSuper) ? 'bg-gray-300 text-gray-500 cursor-not-allowed' : 'bg-[var(--primary-color)] text-white hover:bg-opacity-90 hover:scale-105'" 
+                                                    :style="(schedule.enrolled || isAdminOrSuper) ? 'cursor:not-allowed' : ''"
+                                                    :disabled="schedule.seats === 0 || schedule.enrolled || isAdminOrSuper"
                                                     class="w-full rounded-lg h-11 px-8 text-sm font-bold transition-all duration-300 transform"
                                                     @click.prevent="openEnrollModal(schedule)"
                                                 >
-                                                    <span x-text="schedule.seats === 0 ? 'Enroll Now' : 'Enroll Now'"></span>
+                                                    <span x-text="isAdminOrSuper ? 'Admins cannot enroll' : (schedule.enrolled ? 'Already Enrolled' : (schedule.seats === 0 ? 'Class Full' : 'Enroll Now'))"></span>
                                                 </button>
                                             </div>
                                         </div>
@@ -175,12 +189,12 @@
     </div>
 
     {{-- Enroll Modal --}}
-    <div x-data="{ show: false, invoice: null, agree: false, success: false }" 
+    <div id="enroll-modal" x-data="{ show: false, invoice: null, agree: false, success: false }" x-init="window.enrollModal = $data"
          x-show="show" style="display:none" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
         <div class="bg-white rounded-xl shadow-lg p-8 w-full max-w-md text-center relative">
             <template x-if="!success">
                 <div>
-                    <h2 class="text-2xl font-bold mb-4">Class Invoice</h2>
+                    <h2 class="text-2xl font-bold mb-4">Confirm Enrollment</h2>
                     <div class="mb-4 text-left">
                         <p><b>Level:</b> <span x-text="invoice?.level"></span></p>
                         <p><b>Day:</b> <span x-text="invoice?.day"></span></p>
@@ -191,14 +205,17 @@
                     </div>
                     <label class="flex items-center gap-2 mb-4">
                         <input type="checkbox" x-model="agree" class="form-checkbox">
-                        <span>I agree to this data check first.</span>
+                        <span>I confirm the class details are correct.</span>
                     </label>
-                    <button 
-                        class="bg-[var(--primary-color)] text-white px-6 py-3 rounded-lg font-bold hover:bg-pink-700 transition disabled:opacity-50"
-                        :disabled="!agree"
-                        @click="success=true; setTimeout(()=>show=false, 1800)">
-                        Submit
-                    </button>
+                    <form method="POST" action="{{ route('enroll') }}">
+                        @csrf
+                        <input type="hidden" name="jlpt_class_id" :value="invoice?.id">
+                        <button 
+                            class="bg-[var(--primary-color)] text-white px-6 py-3 rounded-lg font-bold hover:bg-pink-700 transition disabled:opacity-50"
+                            :disabled="!agree">
+                            Enroll this class
+                        </button>
+                    </form>
                 </div>
             </template>
             <template x-if="success">
@@ -218,14 +235,15 @@
     <script>
     window.openEnrollModal = function(schedule) {
         @if(!Auth::check())
-            showLoginModal();
+            window.location.href = '{{ route('login') }}';
             return;
         @endif
-        const modal = document.querySelector('[x-data^="{ show: false, invoice: null"]');
-        modal.__x.$data.show = true;
-        modal.__x.$data.success = false;
-        modal.__x.$data.agree = false;
-        modal.__x.$data.invoice = {
+        if (!window.enrollModal) return;
+        window.enrollModal.show = true;
+        window.enrollModal.success = false;
+        window.enrollModal.agree = false;
+        window.enrollModal.invoice = {
+            id: schedule.id,
             level: schedule.level || '',
             day: schedule.time.split(' ')[0],
             time: schedule.time.split(' ').slice(1).join(' '),
