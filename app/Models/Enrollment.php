@@ -12,6 +12,7 @@ class Enrollment extends Model
     protected $fillable = [
         'user_id',
         'jlpt_class_id',
+        'ssw_class_id',
     ];
 
     public function user()
@@ -22,6 +23,11 @@ class Enrollment extends Model
     public function jlptClass()
     {
         return $this->belongsTo(JlptClass::class);
+    }
+
+    public function sswClass()
+    {
+        return $this->belongsTo(SswClass::class);
     }
 }
 

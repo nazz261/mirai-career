@@ -62,8 +62,6 @@
                 <label class="block font-semibold mb-1 text-[var(--text-primary)]">Thumbnail</label>
                 <div class="space-y-2">
                     <input type="file" name="thumbnail_file" accept="image/*" class="border p-3 rounded-lg w-full">
-                    <div class="text-xs text-gray-500">Or provide a URL:</div>
-                    <input type="url" name="thumbnail_url" placeholder="https://example.com/image.jpg" class="border p-3 rounded-lg w-full">
                 </div>
             </div>
             <div>
@@ -110,7 +108,11 @@
                     @forelse($news as $post)
                         <tr class="border-b hover:bg-gray-50 transition">
                             <td class="p-3 text-left">
+                                @if($post->slug)
+                                <a href="{{ route('news.show', $post->slug) }}" class="font-bold text-[var(--primary-color)] hover:underline">{{ $post->title }}</a>
+                                @else
                                 <div class="font-bold text-[var(--primary-color)]">{{ $post->title }}</div>
+                                @endif
                                 <div class="text-xs text-gray-500">{{ $post->slug }}</div>
                             </td>
                             <td class="p-3 text-center">
@@ -182,8 +184,6 @@
                         <div class="space-y-2">
                             <div id="current_thumbnail" class="mb-2"></div>
                             <input type="file" name="thumbnail_file" accept="image/*" class="border p-3 rounded-lg w-full">
-                            <div class="text-xs text-gray-500">Or provide a URL:</div>
-                            <input type="url" name="thumbnail_url" id="edit_thumbnail_url" placeholder="https://example.com/image.jpg" class="border p-3 rounded-lg w-full">
                         </div>
                     </div>
                     <div>
@@ -307,7 +307,6 @@ document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('edit_title').value = news.title;
         document.getElementById('edit_slug').value = news.slug;
         document.getElementById('edit_excerpt').value = news.excerpt || '';
-        document.getElementById('edit_thumbnail_url').value = news.thumbnail_url || '';
         document.getElementById('edit_is_published').checked = news.is_published;
 
         // Show current thumbnail if exists

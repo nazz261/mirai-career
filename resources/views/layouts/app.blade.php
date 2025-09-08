@@ -151,7 +151,7 @@
                         <a class="{{ Request::is('about') ? 'text-[var(--primary-color)] font-bold' : 'text-[var(--text-secondary)] font-medium hover:text-[var(--primary-color)]' }} transition-colors duration-200 ease-in-out" href="{{ url('about') }}">About</a>
                         <div class="relative group">
                             @php
-                                $isProgramsActive = Request::is('programs*') || Request::is('jlpt-preparation');
+                                $isProgramsActive = Request::is('programs*') || Request::is('jlpt-preparation') || Request::is('ssw-preparation');
                             @endphp
                             <a class="{{ $isProgramsActive ? 'text-[var(--primary-color)] font-bold' : 'text-[var(--text-secondary)] font-medium hover:text-[var(--primary-color)]' }} transition-colors duration-200 ease-in-out flex items-center py-5" href="#">
                                 Programs
@@ -161,7 +161,7 @@
                             </a>
                             <div class="absolute hidden group-hover:block bg-white shadow-lg rounded-md mt-0 py-2 w-48 z-10 dropdown-menu">
                                 <a class="{{ Request::is('jlpt-preparation') ? 'text-[var(--primary-color)] font-bold bg-[var(--secondary-color)]' : 'text-[var(--text-secondary)] font-medium hover:bg-gray-100 hover:text-[var(--primary-color)]' }} block px-4 py-2 text-sm transition-colors" href="{{ url('jlpt-preparation') }}">JLPT Preparation</a>
-                                <a class="text-[var(--text-secondary)] font-medium hover:bg-gray-100 hover:text-[var(--primary-color)] block px-4 py-2 text-sm transition-colors" href="#">SSW Preparation</a>
+                                <a class="{{ Request::is('ssw-preparation') ? 'text-[var(--primary-color)] font-bold bg-[var(--secondary-color)]' : 'text-[var(--text-secondary)] font-medium hover:bg-gray-100 hover:text-[var(--primary-color)]' }} block px-4 py-2 text-sm transition-colors" href="{{ url('ssw-preparation') }}">SSW Preparation</a>
                             </div>
                         </div>
                         <a class="{{ Request::is('contact') ? 'text-[var(--primary-color)] font-bold' : 'text-[var(--text-secondary)] font-medium hover:text-[var(--primary-color)]' }} transition-colors duration-200 ease-in-out" href="{{ url('contact') }}">Contact</a>
@@ -179,11 +179,11 @@
                                 @if(in_array(Auth::user()->role, ['admin','superadmin']))
                                     <div class="px-4 py-2 text-xs font-semibold text-gray-400">Admin Panel</div>
                                     @if(Auth::user()->role === 'superadmin')
-                                        <a href="{{ route('superadmin.users') }}" class="block px-4 py-2 text-sm text-[var(--text-secondary)] hover:bg-gray-100 hover:text-[var(--primary-color)]">User Management</a>
+                                        <a href="{{ route('superadmin.users') }}" class="block px-4 py-2 text-sm {{ request()->routeIs('superadmin.users') ? 'text-[var(--primary-color)] font-bold bg-[var(--secondary-color)]' : 'text-[var(--text-secondary)] hover:bg-gray-100 hover:text-[var(--primary-color)]' }}">User Management</a>
                                     @endif
-                                    <a href="{{ route('superadmin.enrollments') }}" class="block px-4 py-2 text-sm text-[var(--text-secondary)] hover:bg-gray-100 hover:text-[var(--primary-color)]">Enrollments Management</a>
-                                    <a href="{{ route('jlpt.admin') }}" class="block px-4 py-2 text-sm text-[var(--text-secondary)] hover:bg-gray-100 hover:text-[var(--primary-color)]">JLPT Preparation Management</a>
-                                    <a href="{{ route('superadmin.news') }}" class="block px-4 py-2 text-sm text-[var(--text-secondary)] hover:bg-gray-100 hover:text-[var(--primary-color)]">News Management</a>
+                                    <a href="{{ route('jlpt.admin') }}" class="block px-4 py-2 text-sm {{ request()->routeIs('jlpt.admin') ? 'text-[var(--primary-color)] font-bold bg-[var(--secondary-color)]' : 'text-[var(--text-secondary)] hover:bg-gray-100 hover:text-[var(--primary-color)]' }}">JLPT Preparation Management</a>
+                                    <a href="{{ route('ssw.admin') }}" class="block px-4 py-2 text-sm {{ request()->routeIs('ssw.admin') ? 'text-[var(--primary-color)] font-bold bg-[var(--secondary-color)]' : 'text-[var(--text-secondary)] hover:bg-gray-100 hover:text-[var(--primary-color)]' }}">SSW Preparation Management</a>
+                                    <a href="{{ route('superadmin.news') }}" class="block px-4 py-2 text-sm {{ request()->routeIs('superadmin.news') ? 'text-[var(--primary-color)] font-bold bg-[var(--secondary-color)]' : 'text-[var(--text-secondary)] hover:bg-gray-100 hover:text-[var(--primary-color)]' }}">News Management</a>
                                 @endif
                                 @if(!in_array(Auth::user()->role, ['admin','superadmin']))
                                     <a href="{{ route('my.classes') }}" class="block px-4 py-2 text-sm text-[var(--text-secondary)] hover:bg-gray-100 hover:text-[var(--primary-color)]">My Class</a>
@@ -226,7 +226,7 @@
                                     +81 3-1234-5678
                                 </p>
                             </div>
-                            <a class="mt-8 inline-block bg-[var(--primary-color)] text-white font-bold py-3 px-8 rounded-full hover:bg-opacity-90 transition-colors duration-300 shadow-md text-center self-start" href="#">Contact Us</a>
+                            <a class="mt-8 inline-block bg-[var(--primary-color)] text-white font-bold py-3 px-8 rounded-full hover:bg-opacity-90 transition-colors duration-300 shadow-md text-center self-start" href="{{ url('/contact') }}#contact-form">Contact Us</a>
                         </div>
                         <div class="lg:col-span-7 h-full rounded-lg overflow-hidden shadow-lg border border-gray-200"
                             x-data="{
@@ -261,7 +261,7 @@
                                 }
                             }">
                             <div @mousedown="startDrag" @mouseleave="endDrag" @mousemove.prevent="moveDrag" @mouseup="endDrag" @touchend="endDrag" @touchmove.prevent="moveDrag" @touchstart="startDrag" class="relative w-full h-full overflow-auto cursor-grab">
-                                <iframe allowfullscreen="" class="absolute inset-0 w-full h-full" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=Leuwiliang%2C%20Bogor&t=&z=13&ie=UTF8&iwloc=&output=embed" style="border:0;"></iframe>
+                                <iframe allowfullscreen="" class="absolute inset-0 w-full h-full" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=Tokyo%2C%20Japan&t=&z=13&ie=UTF8&iwloc=&output=embed" style="border:0;"></iframe>
                             </div>
                         </div>
                     </div>

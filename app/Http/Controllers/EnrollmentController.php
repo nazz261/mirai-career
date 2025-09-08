@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Enrollment;
 use App\Models\JlptClass;
+use App\Models\SswClass;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -41,11 +42,18 @@ class EnrollmentController extends Controller
         }
 
         $data = $request->validate([
-            'jlpt_class_id' => ['required', 'exists:jlpt_classes,id'],
+            'jlpt_class_id' => ['nullable', 'exists:jlpt_classes,id'],
+            'ssw_class_id' => ['nullable', 'exists:ssw_classes,id'],
         ]);
 
+        if (empty($data['jlpt_class_id']) && empty($data['ssw_class_id'])) {
+            return back()->with('error', 'Invalid enrollment target.');
+        }
+
         DB::transaction(function () use ($data) {
-            $jlptClass = JlptClass::lockForUpdate()->findOrFail($data['jlpt_class_id']);
+            // JLPT enrollment path
+            if (!empty($data['jlpt_class_id'])) {
+                $jlptClass = JlptClass::lockForUpdate()->findOrFail($data['jlpt_class_id']);
 
             // Block if already enrolled
             $already = Enrollment::where('user_id', Auth::id())
@@ -70,6 +78,33 @@ class EnrollmentController extends Controller
                 $jlptClass->status = 'full';
             }
             $jlptClass->save();
+                return;
+            }
+
+            // SSW enrollment path
+            $sswClass = SswClass::lockForUpdate()->findOrFail($data['ssw_class_id']);
+
+            $already = Enrollment::where('user_id', Auth::id())
+                ->where('ssw_class_id', $sswClass->id)
+                ->exists();
+            if ($already) {
+                abort(409, 'You are already enrolled in this class.');
+            }
+
+            if ($sswClass->status === 'full' || $sswClass->seats <= 0) {
+                abort(409, 'Class is full.');
+            }
+
+            Enrollment::create([
+                'user_id' => Auth::id(),
+                'ssw_class_id' => $sswClass->id,
+            ]);
+
+            $sswClass->seats = max(0, (int) $sswClass->seats - 1);
+            if ($sswClass->seats === 0) {
+                $sswClass->status = 'full';
+            }
+            $sswClass->save();
         });
 
         return redirect()->route('my.classes')->with('success', 'Enrolled successfully.');
@@ -96,14 +131,30 @@ class EnrollmentController extends Controller
     public function destroy(Enrollment $enrollment)
     {
         DB::transaction(function () use ($enrollment) {
-            $jlptClass = JlptClass::lockForUpdate()->find($enrollment->jlpt_class_id);
-            if ($jlptClass) {
-                $jlptClass->seats = (int) $jlptClass->seats + 1;
-                if ($jlptClass->seats > 0 && $jlptClass->status === 'full') {
-                    $jlptClass->status = 'available';
+            // Restore JLPT seat if applicable
+            if (!empty($enrollment->jlpt_class_id)) {
+                $jlptClass = JlptClass::lockForUpdate()->find($enrollment->jlpt_class_id);
+                if ($jlptClass) {
+                    $jlptClass->seats = (int) $jlptClass->seats + 1;
+                    if ($jlptClass->seats > 0 && $jlptClass->status === 'full') {
+                        $jlptClass->status = 'available';
+                    }
+                    $jlptClass->save();
                 }
-                $jlptClass->save();
             }
+
+            // Restore SSW seat if applicable
+            if (!empty($enrollment->ssw_class_id)) {
+                $sswClass = SswClass::lockForUpdate()->find($enrollment->ssw_class_id);
+                if ($sswClass) {
+                    $sswClass->seats = (int) $sswClass->seats + 1;
+                    if ($sswClass->seats > 0 && $sswClass->status === 'full') {
+                        $sswClass->status = 'available';
+                    }
+                    $sswClass->save();
+                }
+            }
+
             $enrollment->delete();
         });
 

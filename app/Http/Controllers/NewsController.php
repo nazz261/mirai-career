@@ -101,7 +101,6 @@ class NewsController extends Controller
             'content' => ['required', 'string'],
             'is_published' => ['sometimes', 'boolean'],
             'thumbnail_file' => ['nullable', 'image', 'max:2048'],
-            'thumbnail_url' => ['nullable', 'url', 'max:255'],
         ]);
 
         $data['author_id'] = Auth::id();
@@ -134,7 +133,6 @@ class NewsController extends Controller
             'content' => ['required', 'string'],
             'is_published' => ['nullable', 'boolean'],
             'thumbnail_file' => ['nullable', 'image', 'max:2048'],
-            'thumbnail_url' => ['nullable', 'url', 'max:255'],
         ]);
 
         if (empty($data['slug'])) {
@@ -166,7 +164,10 @@ class NewsController extends Controller
             $data['thumbnail_url'] = $path; // Store just the path, not the full URL
         }
 
-        $news->update($data);
+        // Ensure we don't accidentally clear the thumbnail when no new file is uploaded
+        // Only update with provided keys
+        $news->fill($data);
+        $news->save();
 
         return back()->with('success', 'News updated.');
     }

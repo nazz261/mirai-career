@@ -47,7 +47,7 @@
                         <span class="material-icons mr-2">chat</span>
                         Send Message
                     </a>
-                    <a href="tel:+81-3-1234-5678" class="inline-flex items-center px-8 py-4 bg-transparent border-2 border-white text-white font-bold rounded-lg hover:bg-white hover:text-[var(--primary-color)] transform hover:scale-105 transition-all duration-300">
+                    <a href="tel:+628111142611" class="inline-flex items-center px-8 py-4 bg-transparent border-2 border-white text-white font-bold rounded-lg hover:bg-white hover:text-[var(--primary-color)] transform hover:scale-105 transition-all duration-300">
                         <span class="material-icons mr-2">phone</span>
                         Call Now
                     </a>
@@ -70,8 +70,21 @@
                 <!-- Contact Form -->
                 <div class="animate-slide-left" data-animate="">
                     <div class="bg-white rounded-xl shadow-2xl p-8">
+                        @if(session('success'))
+                            <div class="mb-4 p-3 bg-green-100 text-green-700 rounded">{{ session('success') }}</div>
+                        @endif
+                        @if($errors->any())
+                            <div class="mb-4 p-3 bg-red-100 text-red-700 rounded">
+                                <ul class="list-disc list-inside">
+                                    @foreach($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
                         <h2 class="text-3xl font-extrabold text-[var(--text-primary)] mb-6">Send us a Message</h2>
-                        <form class="space-y-6">
+                        <form class="space-y-6" method="POST" action="{{ route('contact.send') }}">
+                            @csrf
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div>
                                     <label for="first_name" class="block text-sm font-semibold text-[var(--text-primary)] mb-2">First Name</label>
@@ -230,4 +243,87 @@
         </div>
     </section>
 </main>
+
+<script>
+// Function to handle smooth scroll to contact form
+function scrollToContactForm(fromTop = true) {
+    if (fromTop) {
+        // Scroll to top first (for page loads)
+        window.scrollTo(0, 0);
+        
+        // Then animate scroll to contact form
+        setTimeout(() => {
+            const contactForm = document.getElementById('contact-form');
+            if (contactForm) {
+                contactForm.scrollIntoView({ 
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        }, 0);
+    } else {
+        // Direct smooth scroll from current position (for same page clicks)
+        const contactForm = document.getElementById('contact-form');
+        if (contactForm) {
+            contactForm.scrollIntoView({ 
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
+    }
+}
+
+// Prevent default hash scrolling behavior on page load
+document.addEventListener('DOMContentLoaded', function() {
+    // Check if we have the hash and remove it temporarily
+    if (window.location.hash === '#contact-form') {
+        // Remove the hash from URL to prevent browser auto-scroll
+        const url = window.location.href.split('#')[0];
+        window.history.replaceState(null, null, url);
+        
+        // Wait for page to be fully loaded, then scroll with animation
+        setTimeout(() => {
+            scrollToContactForm();
+        }, 500);
+    }
+});
+
+// Handle the case where page loads with hash
+window.addEventListener('load', function() {
+    if (window.location.hash === '#contact-form') {
+        // Remove hash and scroll to top first
+        const url = window.location.href.split('#')[0];
+        window.history.replaceState(null, null, url);
+        
+        setTimeout(() => {
+            scrollToContactForm();
+        }, 500);
+    }
+});
+
+// Handle hash changes when already on the contact page
+window.addEventListener('hashchange', function() {
+    if (window.location.hash === '#contact-form') {
+        // Remove the hash from URL
+        const url = window.location.href.split('#')[0];
+        window.history.replaceState(null, null, url);
+        
+        // Small delay to ensure the hash is removed, then scroll with animation
+        setTimeout(() => {
+            scrollToContactForm(false);
+        }, 50);
+    }
+});
+
+// Also handle clicks on Contact Us button when already on contact page
+document.addEventListener('click', function(e) {
+    // Check if the clicked element is the Contact Us button
+    if (e.target && e.target.href && e.target.href.includes('#contact-form')) {
+        e.preventDefault(); // Prevent default behavior
+        
+        // Scroll with animation from current position
+        scrollToContactForm(false);
+    }
+});
+</script>
 @endsection

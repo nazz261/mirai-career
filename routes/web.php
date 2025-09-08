@@ -4,6 +4,8 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\JlptClassController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\SuperadminUserController;
+use App\Http\Controllers\ContactController;
+use App\Http\Controllers\SswClassController;
 use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\NewsController;
 
@@ -18,6 +20,10 @@ Route::get('/about', function () {
 Route::get('/contact', function () {
     return view('contact');
 });
+Route::post('/contact', [ContactController::class, 'send'])->name('contact.send');
+
+// SSW Preparation standalone page
+Route::get('/ssw-preparation', [SswClassController::class, 'preparationPage'])->name('ssw.preparation');
 
 Route::get('/news', [NewsController::class, 'publicIndex']);
 Route::get('/news/{slug}', [NewsController::class, 'publicShow'])->name('news.show');
@@ -48,6 +54,15 @@ Route::get('/jlpt-preparation-admin', [JlptClassController::class, 'index'])
     ->middleware('adminOrSuperadmin')
     ->name('jlpt.admin');
 
+// SSW admin page (restricted)
+Route::middleware('adminOrSuperadmin')->group(function () {
+    Route::get('/ssw-preparation-admin', [SswClassController::class, 'index'])->name('ssw.admin');
+    Route::post('/ssw-classes', [SswClassController::class, 'store'])->name('ssw-classes.store');
+    Route::get('/ssw-classes/{sswClass}/edit', [SswClassController::class, 'edit'])->name('ssw-classes.edit');
+    Route::put('/ssw-classes/{sswClass}', [SswClassController::class, 'update'])->name('ssw-classes.update');
+    Route::delete('/ssw-classes/{sswClass}', [SswClassController::class, 'destroy'])->name('ssw-classes.destroy');
+});
+
 // Superadmin user management
 Route::middleware('superadmin')->group(function () {
     Route::get('/superadmin/users', [SuperadminUserController::class, 'index'])->name('superadmin.users');
@@ -56,9 +71,8 @@ Route::middleware('superadmin')->group(function () {
     Route::delete('/superadmin/users/{user}', [SuperadminUserController::class, 'destroy'])->name('superadmin.users.delete');
 });
 
-// Enrollments management (admin or superadmin)
+// Enrollments management (admin or superadmin) – keep delete only; list moved into program pages
 Route::middleware('adminOrSuperadmin')->group(function () {
-    Route::get('/superadmin/enrollments', [EnrollmentController::class, 'indexAll'])->name('superadmin.enrollments');
     Route::delete('/superadmin/enrollments/{enrollment}', [EnrollmentController::class, 'destroy'])->name('superadmin.enrollments.delete');
     // News management
     Route::get('/superadmin/news', [NewsController::class, 'index'])->name('superadmin.news');

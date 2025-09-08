@@ -30,7 +30,13 @@ class JlptClassController extends Controller
             ->latest()
             ->get();
 
-        return view('jlpt-preparation-admin', compact('jlptClasses', 'q'));
+        $jlptEnrollments = \App\Models\Enrollment::with(['user', 'jlptClass'])
+            ->whereNotNull('jlpt_class_id')
+            ->latest()
+            ->paginate(12)
+            ->withQueryString();
+
+        return view('superadmin.jlpt-preparation-admin', compact('jlptClasses', 'q', 'jlptEnrollments'));
     }
 
     /**
@@ -64,8 +70,13 @@ class JlptClassController extends Controller
     {
         $jlptClasses = JlptClass::all();
         $editClass = $jlptClass;
+        $jlptEnrollments = \App\Models\Enrollment::with(['user', 'jlptClass'])
+            ->whereNotNull('jlpt_class_id')
+            ->latest()
+            ->paginate(12)
+            ->withQueryString();
 
-        return view('jlpt-preparation-admin', compact('jlptClasses', 'editClass'));
+        return view('superadmin.jlpt-preparation-admin', compact('jlptClasses', 'editClass', 'jlptEnrollments'));
     }
 
     /**

@@ -113,7 +113,7 @@
     </section>
 
     <!-- JLPT Preparation Programs -->
-    <section class="py-24 bg-gray-50 relative overflow-hidden" x-data="{ showModal: false, modalTitle: '', modalContent: '' }">
+    <section class="py-24 bg-gray-50 relative overflow-hidden" x-data="{ showModal: false, modalTitle: '', modalContent: '', modalIcon: '', modalColor: '' }">
         <!-- Background pattern -->
         <div class="absolute inset-0 opacity-5">
             <div class="absolute inset-0" style="background-image: radial-gradient(circle at 1px 1px, #ec4899 1px, transparent 0); background-size: 40px 40px;"></div>
@@ -134,7 +134,7 @@
             </div>
             
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-16">
-                <div class="group bg-white rounded-2xl shadow-xl overflow-hidden border-2 border-transparent hover:border-[var(--primary-color)]/20 transform hover:-translate-y-3 hover:scale-105 transition-all duration-500 flex flex-col cursor-pointer relative" @click="modalTitle = 'JLPT N5 - Basic'; modalContent = 'Understand some basic Japanese, focusing on foundational grammar and vocabulary. Perfect for absolute beginners starting their Japanese journey.'; showModal = true" role="button" tabindex="0">
+                <div class="group bg-white rounded-2xl shadow-xl overflow-hidden border-2 border-transparent hover:border-[var(--primary-color)]/20 transform hover:-translate-y-3 hover:scale-105 transition-all duration-500 flex flex-col cursor-pointer relative" @click="modalTitle = 'JLPT N5 - Basic'; modalContent = 'Understand some basic Japanese, focusing on foundational grammar and vocabulary. Perfect for absolute beginners starting their Japanese journey.'; modalIcon = 'language'; modalColor = 'text-[var(--primary-color)]'; showModal = true" role="button" tabindex="0">
                     <!-- Gradient overlay -->
                     <div class="absolute inset-0 bg-gradient-to-br from-pink-500/5 to-purple-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                     
@@ -156,7 +156,7 @@
                     <div class="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-pink-400 to-purple-500 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></div>
                 </div>
 
-                <div class="group bg-white rounded-2xl shadow-xl overflow-hidden border-2 border-transparent hover:border-[var(--primary-color)]/20 transform hover:-translate-y-3 hover:scale-105 transition-all duration-500 flex flex-col cursor-pointer relative" @click="modalTitle = 'JLPT N4 - Elementary'; modalContent = 'Understand basic Japanese used in daily conversations and simple written materials. Build upon your foundational knowledge.'; showModal = true" role="button" tabindex="0">
+                <div class="group bg-white rounded-2xl shadow-xl overflow-hidden border-2 border-transparent hover:border-[var(--primary-color)]/20 transform hover:-translate-y-3 hover:scale-105 transition-all duration-500 flex flex-col cursor-pointer relative" @click="modalTitle = 'JLPT N4 - Elementary'; modalContent = 'Understand basic Japanese used in daily conversations and simple written materials. Build upon your foundational knowledge.'; modalIcon = 'language'; modalColor = 'text-[var(--primary-color)]'; showModal = true" role="button" tabindex="0">
                     <div class="absolute inset-0 bg-gradient-to-br from-pink-500/5 to-purple-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                     
                     <div class="p-8 text-center border-b-4 border-[var(--primary-color)] relative z-10">
@@ -176,7 +176,7 @@
                     <div class="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-pink-400 to-purple-500 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></div>
                 </div>
 
-                <div class="group bg-white rounded-2xl shadow-xl overflow-hidden border-2 border-transparent hover:border-[var(--primary-color)]/20 transform hover:-translate-y-3 hover:scale-105 transition-all duration-500 flex flex-col cursor-pointer relative" @click="modalTitle = 'JLPT N3 - Intermediate'; modalContent = 'Understand Japanese used in everyday situations to a certain degree. Gateway to advanced Japanese proficiency.'; showModal = true" role="button" tabindex="0">
+                <div class="group bg-white rounded-2xl shadow-xl overflow-hidden border-2 border-transparent hover:border-[var(--primary-color)]/20 transform hover:-translate-y-3 hover:scale-105 transition-all duration-500 flex flex-col cursor-pointer relative" @click="modalTitle = 'JLPT N3 - Intermediate'; modalContent = 'Understand Japanese used in everyday situations to a certain degree. Gateway to advanced Japanese proficiency.'; modalIcon = 'language'; modalColor = 'text-[var(--primary-color)]'; showModal = true" role="button" tabindex="0">
                     <div class="absolute inset-0 bg-gradient-to-br from-pink-500/5 to-purple-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                     
                     <div class="p-8 text-center border-b-4 border-[var(--primary-color)] relative z-10">
@@ -196,7 +196,7 @@
                     <div class="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-pink-400 to-purple-500 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></div>
                 </div>
 
-                <div class="group bg-white rounded-2xl shadow-xl overflow-hidden border-2 border-transparent hover:border-[var(--primary-color)]/20 transform hover:-translate-y-3 hover:scale-105 transition-all duration-500 flex flex-col cursor-pointer relative" @click="modalTitle = 'JLPT N2 - Upper-Intermediate'; modalContent = 'Understand Japanese used in a variety of circumstances with natural speed. Essential for professional work.'; showModal = true" role="button" tabindex="0">
+                <div class="group bg-white rounded-2xl shadow-xl overflow-hidden border-2 border-transparent hover:border-[var(--primary-color)]/20 transform hover:-translate-y-3 hover:scale-105 transition-all duration-500 flex flex-col cursor-pointer relative" @click="modalTitle = 'JLPT N2 - Upper-Intermediate'; modalContent = 'Understand Japanese used in a variety of circumstances with natural speed. Essential for professional work.'; modalIcon = 'language'; modalColor = 'text-[var(--primary-color)]'; showModal = true" role="button" tabindex="0">
                     <div class="absolute inset-0 bg-gradient-to-br from-pink-500/5 to-purple-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                     
                     <div class="p-8 text-center border-b-4 border-[var(--primary-color)] relative z-10">
@@ -216,7 +216,7 @@
                     <div class="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-pink-400 to-purple-500 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></div>
                 </div>
 
-                <div class="group bg-white rounded-2xl shadow-xl overflow-hidden border-2 border-transparent hover:border-[var(--primary-color)]/20 transform hover:-translate-y-3 hover:scale-105 transition-all duration-500 flex flex-col cursor-pointer relative" @click="modalTitle = 'JLPT N1 - Advanced'; modalContent = 'Understand Japanese used in a broad range of circumstances, approaching native level. Master advanced business Japanese.'; showModal = true" role="button" tabindex="0">
+                <div class="group bg-white rounded-2xl shadow-xl overflow-hidden border-2 border-transparent hover:border-[var(--primary-color)]/20 transform hover:-translate-y-3 hover:scale-105 transition-all duration-500 flex flex-col cursor-pointer relative" @click="modalTitle = 'JLPT N1 - Advanced'; modalContent = 'Understand Japanese used in a broad range of circumstances, approaching native level. Master advanced business Japanese.'; modalIcon = 'language'; modalColor = 'text-[var(--primary-color)]'; showModal = true" role="button" tabindex="0">
                     <div class="absolute inset-0 bg-gradient-to-br from-pink-500/5 to-purple-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                     
                     <div class="p-8 text-center border-b-4 border-[var(--primary-color)] relative z-10">
@@ -256,7 +256,7 @@
                 </div>
             </div>
 
-            <!-- JLPT Modal -->
+            <!-- Enhanced JLPT Modal -->
             <div
                 x-show="showModal"
                 x-transition:enter="transition ease-out duration-200"
@@ -265,16 +265,80 @@
                 x-transition:leave="transition ease-in duration-200"
                 x-transition:leave-start="opacity-100"
                 x-transition:leave-end="opacity-0"
-                class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50"
+                class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60 p-4"
                 style="display: none;"
                 @click.self="showModal = false"
             >
-                <div class="bg-white rounded-xl shadow-xl max-w-md w-full p-8 relative">
-                    <button @click="showModal = false" class="absolute top-3 right-3 text-gray-400 hover:text-[var(--primary-color)] text-2xl font-bold focus:outline-none" aria-label="Close">
-                        &times;
-                    </button>
-                    <h3 class="text-2xl font-bold text-[var(--primary-color)] mb-4" x-text="modalTitle"></h3>
-                    <p class="text-[var(--text-secondary)] text-base" x-text="modalContent"></p>
+                <!-- Modal Content Container -->
+                <div 
+                    x-show="showModal"
+                    x-transition:enter="transition ease-out duration-300"
+                    x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                    x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+                    x-transition:leave="transition ease-in duration-200"
+                    x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
+                    x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                    class="bg-white rounded-xl shadow-2xl max-w-2xl w-full relative overflow-hidden"
+                >
+                    <!-- Modal Header -->
+                    <div class="bg-gradient-to-r from-[var(--primary-color)] to-pink-700 p-8 text-white relative">
+                        <button @click="showModal = false" class="absolute top-4 right-4 text-white hover:text-gray-200 p-2 rounded-full hover:bg-white hover:bg-opacity-20 transition-all duration-200 z-10" aria-label="Close">
+                            <span class="material-icons text-xl">close</span>
+                        </button>
+                        <div class="flex items-center gap-4">
+                            <div class="p-3 bg-white bg-opacity-20 rounded-xl">
+                                <i class="material-icons text-3xl" x-text="modalIcon"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-2xl font-bold mb-1" x-text="modalTitle"></h3>
+                                <p class="text-pink-100 text-sm">JLPT Preparation Program</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Modal Content -->
+                    <div class="p-8">
+                        <div class="prose prose-gray max-w-none">
+                            <p class="text-[var(--text-secondary)] text-base leading-relaxed mb-6" x-text="modalContent"></p>
+                        </div>
+                        
+                        <!-- Features List -->
+                        <div class="bg-[var(--secondary-color)] rounded-xl p-6 mb-6">
+                            <h4 class="font-semibold text-[var(--text-primary)] mb-3 flex items-center gap-2">
+                                <span class="material-icons text-[var(--primary-color)]">check_circle</span>
+                                What You'll Learn
+                            </h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-[var(--text-secondary)]">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-1.5 h-1.5 bg-[var(--primary-color)] rounded-full"></span>
+                                    Grammar & Vocabulary
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="w-1.5 h-1.5 bg-[var(--primary-color)] rounded-full"></span>
+                                    Reading Comprehension
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="w-1.5 h-1.5 bg-[var(--primary-color)] rounded-full"></span>
+                                    Listening Skills
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="w-1.5 h-1.5 bg-[var(--primary-color)] rounded-full"></span>
+                                    Test Strategies
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <button @click="showModal = false" class="flex-1 bg-gray-100 text-[var(--text-secondary)] px-6 py-3 rounded-xl font-semibold hover:bg-gray-200 transition-colors">
+                                Close
+                            </button>
+                            <a href="/jlpt-preparation" class="flex-1 bg-[var(--primary-color)] text-white px-6 py-3 rounded-xl font-semibold hover:bg-pink-700 transition-colors flex items-center justify-center gap-2">
+                                <span class="material-icons text-lg">school</span>
+                                Enroll Now
+                            </a>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -303,6 +367,10 @@
                 { icon: 'agriculture', title: 'Agriculture and Aquaculture', detail: 'Modern farming, aquaculture, and food production techniques for sustainable agriculture. Learn crop management, aquaculture systems, and agricultural technology.', color: 'text-pink-500', bgColor: 'bg-pink-50', borderColor: 'border-pink-200' },
                 { icon: 'fastfood', title: 'Food and Beverage Manufacturing', detail: 'Food processing, safety standards, and quality control in manufacturing environments. Master HACCP principles, production lines, and food safety regulations.', color: 'text-pink-500', bgColor: 'bg-pink-50', borderColor: 'border-pink-200' },
                 { icon: 'restaurant', title: 'Food Service', detail: 'Restaurant operations, customer service, and food preparation excellence. Learn Japanese cuisine, service standards, and restaurant management.', color: 'text-pink-500', bgColor: 'bg-pink-50', borderColor: 'border-pink-200' },
+                { icon: 'local_shipping', title: 'Automotive Transport Business', detail: 'Professional driving services for trucks and taxis transporting goods and people. Master road safety, vehicle maintenance, and customer service in transportation industry.', color: 'text-pink-500', bgColor: 'bg-pink-50', borderColor: 'border-pink-200' },
+                { icon: 'train', title: 'Railway', detail: 'Railway operations, maintenance, and station management. Learn train operation, track maintenance, safety protocols, and passenger services in Japan\'s advanced railway system.', color: 'text-pink-500', bgColor: 'bg-pink-50', borderColor: 'border-pink-200' },
+                { icon: 'park', title: 'Forestry', detail: 'Forest management, tree planting, and sustainable forestry practices. Learn forest conservation, tree care, logging techniques, and environmental protection in Japanese forestry industry.', color: 'text-pink-500', bgColor: 'bg-pink-50', borderColor: 'border-pink-200' },
+                { icon: 'carpenter', title: 'Wood Industry', detail: 'Wood processing, furniture making, and timber production. Master woodworking techniques, quality control, machinery operation, and sustainable wood processing methods.', color: 'text-pink-500', bgColor: 'bg-pink-50', borderColor: 'border-pink-200' },
             ],
             filtered() {
                 const q = this.query.toLowerCase().trim();
@@ -321,9 +389,15 @@
         }">
         <div class="container mx-auto px-4">
             <!-- Header Section -->
-            <div class="text-center mb-12">
-                <h2 class="text-4xl font-extrabold text-[var(--text-primary)] mb-4">Specified Skilled Worker (SSW) Preparation Programs</h2>
-                <p class="text-lg text-[var(--text-secondary)] max-w-3xl mx-auto leading-relaxed">
+            <div class="text-center mb-20">
+                <div class="inline-flex items-center gap-2 bg-[var(--primary-color)]/10 rounded-full px-6 py-3 text-sm font-medium text-[var(--primary-color)] mb-6">
+                    <span class="material-icons text-lg">work</span>
+                    Specified Skilled Worker
+                </div>
+                <h2 class="text-5xl md:text-6xl font-extrabold text-[var(--text-primary)] mb-6 leading-tight">
+                    SSW Preparation Programs
+                </h2>
+                <p class="text-xl text-[var(--text-secondary)] max-w-4xl mx-auto leading-relaxed">
                     Master specialized skills for Japan's growing industries. Our comprehensive training programs prepare you for success in Japan's Specified Skilled Worker visa program.
                 </p>
             </div>
@@ -415,31 +489,22 @@
             </div>
 
             <!-- Call to Action Section -->
-            <div class="bg-gradient-to-r from-[var(--primary-color)] to-pink-500 rounded-2xl p-8 md:p-12 text-white text-center relative overflow-hidden shadow-lg">
-                <div class="absolute inset-0 bg-black bg-opacity-10"></div>
-                <div class="relative z-10">
-                    <div class="inline-flex items-center gap-2 bg-white bg-opacity-20 rounded-full px-4 py-2 text-sm font-medium mb-6">
-                        <span class="material-icons text-lg">star</span>
-                        Start Your Journey Today
+            <div class="text-center">
+                <div class="bg-gradient-to-r from-[var(--primary-color)] to-pink-500 rounded-3xl p-8 md:p-12 text-white inline-block shadow-2xl transform hover:scale-105 transition-all duration-300">
+                    <div class="flex items-center justify-center gap-4 mb-6">
+                        <div class="bg-white/20 p-3 rounded-full">
+                            <span class="material-icons text-2xl">school</span>
+                        </div>
+                        <div class="text-left">
+                            <h3 class="text-2xl font-bold mb-1">Ready to Start?</h3>
+                            <p class="text-pink-100">Join 5000+ successful students</p>
+                        </div>
                     </div>
-                    <h3 class="text-3xl md:text-4xl font-bold mb-4">Ready to Build Your Future in Japan?</h3>
-                    <p class="text-lg text-pink-100 mb-8 max-w-2xl mx-auto leading-relaxed">
-                        Join thousands of successful graduates who have launched their careers in Japan through our comprehensive SSW preparation programs.
-                    </p>
-                    <div class="flex flex-col sm:flex-row gap-4 justify-center">
-                        <a href="/ssw-preparation" class="bg-white text-[var(--primary-color)] px-8 py-4 rounded-xl text-lg font-bold hover:bg-gray-50 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-1">
-                            <span class="flex items-center gap-2 justify-center">
-                                <span class="material-icons">school</span>
-                                Explore All Programs
-                            </span>
-                        </a>
-                        <a href="/contact" class="border-2 border-white text-white px-8 py-4 rounded-xl text-lg font-bold hover:bg-white hover:text-[var(--primary-color)] transition-all duration-300">
-                            <span class="flex items-center gap-2 justify-center">
-                                <span class="material-icons">contact_support</span>
-                                Get Consultation
-                            </span>
-                        </a>
-                    </div>
+                    <a href="/ssw-preparation" class="inline-flex items-center gap-3 bg-white text-[var(--primary-color)] px-8 py-4 rounded-2xl text-lg font-bold hover:bg-gray-50 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-1">
+                        <span class="material-icons">rocket_launch</span>
+                        Enroll in SSW Class Now!
+                        <span class="material-icons">arrow_forward</span>
+                    </a>
                 </div>
             </div>
 
@@ -520,14 +585,10 @@
                             <button @click="showModal = false" class="flex-1 bg-gray-100 text-[var(--text-secondary)] px-6 py-3 rounded-xl font-semibold hover:bg-gray-200 transition-colors">
                                 Close
                             </button>
-                            <button class="flex-1 bg-[var(--primary-color)] text-white px-6 py-3 rounded-xl font-semibold hover:bg-pink-700 transition-colors flex items-center justify-center gap-2">
+                            <a href="/ssw-preparation" class="flex-1 bg-[var(--primary-color)] text-white px-6 py-3 rounded-xl font-semibold hover:bg-pink-700 transition-colors flex items-center justify-center gap-2">
                                 <span class="material-icons text-lg">school</span>
                                 Enroll Now
-                            </button>
-                            <button class="flex-1 border-2 border-[var(--primary-color)] text-[var(--primary-color)] px-6 py-3 rounded-xl font-semibold hover:bg-[var(--primary-color)] hover:text-white transition-colors flex items-center justify-center gap-2">
-                                <span class="material-icons text-lg">info</span>
-                                Learn More
-                            </button>
+                            </a>
                         </div>
                     </div>
                 </div>
